@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Alpha Spark</title>
+    <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+         :root {
+            --bg-dark: #030917;
+            --blue: #00b4ff;
+            --light-blue: #46e9ff;
+            --text: #e0e8ff;
+            --accent: #00d9ff;
+        }
+        /* 🔹 إعداد عام */
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        html {
+            width: 100%;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+        
+        body {
+            font-family: 'Almarai', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+        /* 🏷️ الهيدر */
+        
+        header {
+            text-align: center;
+            padding: 60px 20px 20px;
+        }
+        
+        header img {
+            width: 120px;
+            height: auto;
+            margin-bottom: 10px;
+        }
+        
+        header h1 {
+            color: var(--blue);
+            font-size: 2rem;
+            letter-spacing: 2px;
+            text-shadow: 0 0 15px var(--blue);
+        }
+        /* 🧩 الأقسام العامة */
+        
+        section {
+            padding: 60px 20px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        h2 {
+            text-align: center;
+            color: var(--light-blue);
+            margin-bottom: 25px;
+            font-size: 1.8rem;
+            text-shadow: 0 0 12px var(--blue);
+        }
+        /* 🎬 الفيديو */
+        
+        #video {
+            text-align: center;
+            padding: 60px 20px;
+        }
+        
+        #video h2 {
+            font-size: 2rem;
+            color: var(--accent);
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px rgba(0, 180, 255, 0.7);
+        }
+        
+        .video-thumbnail {
+            width: 100%;
+            max-width: 500px;
+            height: auto;
+            object-fit: cover;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: 0 0 20px rgba(0, 180, 255, 0.4);
+        }
+        
+        .video-thumbnail:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 40px rgba(0, 180, 255, 0.8);
+        }
+        /* النافذة المنبثقة للفيديو */
+        
+        .video-popup {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            animation: fadeIn 0.4s ease forwards;
+        }
+        
+        .video-popup-content {
+            position: relative;
+            background: rgba(5, 10, 20, 0.95);
+            border-radius: 20px;
+            overflow: hidden;
+            padding: 15px;
+            box-shadow: 0 0 40px rgba(0, 180, 255, 0.6);
+            transform: scale(0.8);
+            opacity: 0;
+            animation: zoomIn 0.4s ease forwards;
+        }
+        /* 🔥 الإطار الجديد بدون إجبار الطول */
+        
+        .video-frame {
+            position: relative;
+            width: 100%;
+            max-width: 900px;
+            /* وسّع الإطار للفيديو الأفقي */
+            height: auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        /* 🔥 الفيديو يعرض أفقي بدون قص */
+        
+        .video-frame video {
+            width: 100%;
+            height: auto;
+            border-radius: 15px;
+            object-fit: contain;
+            /* أهم سطر */
+            max-height: 80vh;
+        }
+        /* الغلاف */
+        
+        .video-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+        /* زر التشغيل بنفس ستايل الموقع */
+        
+        .play-btn-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: rgba(0, 180, 255, 0.2);
+            backdrop-filter: blur(4px);
+            box-shadow: 0 0 20px rgba(0, 180, 255, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: transform .25s ease, box-shadow .25s ease;
+        }
+        /* مثلث التشغيل */
+        
+        .play-btn-overlay::before {
+            content: "";
+            width: 0;
+            height: 0;
+            border-left: 22px solid white;
+            border-top: 13px solid transparent;
+            border-bottom: 13px solid transparent;
+        }
+        /* تأثير hover */
+        
+        .play-btn-overlay:hover {
+            transform: translate(-50%, -50%) scale(1.1);
+            box-shadow: 0 0 35px rgba(0, 180, 255, 1);
+        }
+        
+        .close-popup {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 1.8rem;
+            color: var(--blue);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .close-popup:hover {
+            color: #fff;
+            transform: rotate(90deg);
+        }
+        /* ✨ حركات */
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        
+        @keyframes zoomIn {
+            from {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+        /* 🖼️ الصورة */
+        
+        .image-section img {
+            display: block;
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto 20px;
+            border-radius: 15px;
+            box-shadow: 0 0 25px rgba(0, 180, 255, 0.3);
+            transition: transform 0.3s ease;
+        }
+        
+        .image-section img:hover {
+            transform: scale(1.03);
+        }
+        
+        .image-section p {
+            text-align: center;
+            font-size: 1rem;
+            line-height: 1.6;
+            color: var(--text);
+        }
+        /* 🧠 النبذة */
+        
+        .about p {
+            line-height: 1.8;
+            color: var(--text);
+            font-size: 1rem;
+            text-align: center;
+        }
+        /* 📞 معلومات التواصل */
+        
+        .contact-info {
+            text-align: center;
+        }
+        
+        .contact-info div {
+            margin: 10px 0;
+            font-size: 1rem;
+        }
+        
+        .contact-info a {
+            color: var(--accent);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+        
+        .contact-info a:hover {
+            color: var(--light-blue);
+        }
+        /* 🌐 الأيقونات الاجتماعية */
+        
+        .socials {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .socials a {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--blue), transparent 70%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text);
+            text-decoration: none;
+            font-size: 1.4rem;
+            box-shadow: 0 0 15px var(--blue);
+            transition: all 0.3s ease;
+        }
+        
+        .socials a:hover {
+            transform: scale(1.15);
+            box-shadow: 0 0 25px var(--light-blue), 0 0 45px var(--accent);
+        }
+        /* 🗺️ الخريطة */
+        
+        iframe {
+            width: 100%;
+            height: 300px;
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 0 25px rgba(0, 180, 255, 0.2);
+        }
+        /* 💌 الفورم */
+        
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            background: rgba(0, 10, 25, 0.8);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 0 25px rgba(0, 180, 255, 0.3);
+        }
+        
+        form input,
+        form textarea {
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text);
+            font-size: 1rem;
+            outline: none;
+            transition: box-shadow 0.3s ease;
+        }
+        
+        form input:focus,
+        form textarea:focus {
+            box-shadow: 0 0 15px var(--accent);
+        }
+        
+        form button {
+            background: linear-gradient(90deg, var(--blue), var(--accent));
+            color: #fff;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            box-shadow: 0 0 20px var(--blue);
+            transition: all 0.3s ease;
+        }
+        
+        form button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 35px var(--light-blue);
+        }
+        /* ⚫️ الفوتر */
+        
+        footer {
+            text-align: center;
+            padding: 40px 0;
+            font-size: 0.9rem;
+            color: #7f9bbf;
+        }
+        /* 📱 الموبايل */
+        
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.6rem;
+            }
+            section {
+                padding: 40px 15px;
+            }
+            .video-thumbnail {
+                width: 240px;
+                height: 426px;
+            }
+            .video-frame {
+                width: 240px;
+            }
+            form {
+                padding: 20px;
+            }
+            form input,
+            form textarea {
+                font-size: 0.9rem;
+            }
+            iframe {
+                height: 250px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            body {
+                font-size: 15px;
+            }
+            h1 {
+                font-size: 1.4rem;
+            }
+            h2 {
+                font-size: 1.2rem;
+            }
+            .video-thumbnail {
+                width: 200px;
+                height: 355px;
+            }
+            .video-frame {
+                width: 200px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <img src="./img/IMG-20251029-WA0053_075917.png" alt="Alpha Spark Logo">
+        <h1>Alpha Spark</h1>
+    </header>
+
+
+    <section id="video">
+        <h2>مشروعنا</h2>
+        <div class="video-container">
+            <div class="video-wrapper">
+                <div class="play-btn-overlay"></div>
+                <img src="./img/123456.jpg" alt="Video thumbnail" class="video-thumbnail" onclick="openVideo()" />
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- النافذة المنبثقة للفيديو -->
+    <div class="video-popup" id="popup" onclick="outsideClick(event)">
+
+        <div class="video-popup-content">
+            <span class="close-popup" onclick="closeVideo()">✖️</span>
+            <div class="video-frame">
+                <video id="videoPlayer" controls poster="">
+          <source src="./video/invideo-ai-720 50s of Pure Innovation_ Alpha Spark Dama 2025-11-26.mp4" type="video/mp4">
+          المتصفح لا يدعم الفيديو.
+        </video>
+            </div>
+        </div>
+
+    </div>
+
+    </div>
+
+    <section class="image-section">
+        <h2>رؤية Alpha Spark</h2>
+        <img src="./img/123.jpg" alt="Project Image">
+        <p>نحن في Alpha Spark نؤمن بأن الابتكار هو الشرارة التي تشعل المستقبل. رؤيتنا هي بناء عالم أكثر ذكاءً وإشراقًا عبر الحلول التقنية الحديثة.</p>
+    </section>
+
+    <section class="about">
+        <h2>نبذة عن الشركة</h2>
+        <p>شركة Alpha Spark هي منشأة تقنية ناشئة تهدف لتطوير مشاريع ذكية تعتمد على الذكاء الاصطناعي والطاقة الرقمية الحديثة. نسعى لتقديم خدمات مميزة في مجالات التطوير، التصميم، والتحول الرقمي.</p>
+    </section>
+
+    <section class="contact-info">
+        <h2>تواصل معنا</h2>
+        <div>📍 العنوان: دمشق - سوريا</div>
+        <div>📞 الهاتف: <a href="tel:+963000000000">+963 941 313 765</a></div>
+        <div>📧 الإيميل: <a href="mailto:info@alphaspark.com">alpha.spark2023@gmail.com</a></div>
+
+        <div class="socials">
+            <a href="https://www.instagram.com/alpha_spark_solutions?igsh=MWxobm40M2VuOG9ybg==" target="_blank"><i class="fab fa-instagram"></i></a>
+            <a href="https://www.facebook.com/share/1EMtAFjN4W/" target="_blank"><i class="fab fa-facebook-f"></i></a>
+            <a href="https://wa.me/+963941313765" target="_blank"><i class="fab fa-whatsapp"></i></a>
+            <a href="https://t.me/alpha_spark_community" target="_blank"><i class="fab fa-telegram"></i></a>
+            <a href="https://www.linkedin.com/in/alpha-spark-367287387?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app" target="_blank"><i class="fab fa-linkedin-in"></i></a>
+        </div>
+
+    </section>
+
+    <section id="map">
+        <h2>موقعنا</h2>
+        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3327.2369229820647!2d36.31635939999998!3d33.495212500000044!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x1518e6dc413cc6a7%3A0x7bec16d2c188d221!2zRjhXOCszR1HYjCDYr9mF2LTZgtiMINiz2YjYsdmK2Kc!5e0!3m2!1sar!2ses!4v1763287151524!5m2!1sar!2ses"
+            width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe> </section>
+
+    <section id="form">
+        <h2>اتصل بنا</h2>
+
+        <form action="https://formspree.io/f/xqavadnq" method="POST">
+            <input type="text" name="name" placeholder="الاسم الكامل" required>
+            <input type="email" name="email" placeholder="البريد الإلكتروني" required>
+            <input type="text" name="subject" placeholder="الموضوع">
+            <textarea name="message" placeholder="اكتب رسالتك هنا..." required></textarea>
+            <button type="submit">إرسال الرسالة</button>
+        </form>
+
+    </section>
+
+    <footer>
+        © 2025 Alpha Spark — جميع الحقوق محفوظة
+    </footer>
+    <script>
+        const popup = document.getElementById("popup");
+        const videoPlayer = document.getElementById("videoPlayer");
+
+        function openVideo() {
+            popup.style.display = "flex";
+            videoPlayer.play();
+        }
+
+        function closeVideo() {
+            popup.style.display = "none";
+            videoPlayer.pause();
+            videoPlayer.currentTime = 0;
+        }
+
+        // إغلاق الفيديو عند الضغط خارج الكادر
+        function outsideClick(e) {
+            if (e.target === popup) {
+                closeVideo();
+            }
+        }
+        document.querySelector('.play-btn-overlay').addEventListener('click', () => {
+            document.querySelector('.video-popup').style.display = 'flex';
+        });
+    </script>
+
+
+
+</body>
+
+</html>
